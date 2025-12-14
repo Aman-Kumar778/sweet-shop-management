@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import Sweet from "../models/Sweet";
 import { InventoryService } from "../services/inventory.service";
+import { Op } from "sequelize";
 
 export class SweetController {
   // Admin: create sweet
@@ -69,5 +70,27 @@ export class SweetController {
     } catch (error: any) {
       return res.status(400).json({ message: error.message });
     }
+  }
+  static async searchSweets(req: Request, res: Response) {
+    const { name, category, minPrice, maxPrice } = req.query;
+
+    const where: any = {};
+
+    if (name) {
+      where.name = { [Op.iLike]: `%${name}%` };
+    }
+
+    if (category) {
+      where.category = category;
+    }
+
+    if (minPrice || maxPrice) {
+      where.price = {};
+      if (minPrice) where.price[Op.gte] = Number(minPrice);
+      if (maxPrice) where.price[Op.lte] = Number(maxPrice);
+    }
+
+    const sweets = await Sweet.findAll({ where });
+    return res.status(200).json(sweets);
   }
 }

@@ -24,6 +24,8 @@ router.delete(
 );
 
 // Inventory
+router.get("/search", authMiddleware, SweetController.searchSweets);
+
 router.post("/:id/purchase", authMiddleware, SweetController.purchaseSweet);
 router.post(
   "/:id/restock",
