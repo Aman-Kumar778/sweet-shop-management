@@ -2,8 +2,8 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import sequelize from "./config/database";
+import authRoutes from "./routes/auth.routes";
 
-// Load environment variables
 dotenv.config();
 
 const app = express();
@@ -13,6 +13,9 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Routes
+app.use("/api/auth", authRoutes); // ✅ ADD THIS
 
 // Health check endpoint
 app.get("/health", (req, res) => {
@@ -43,18 +46,14 @@ app.get("/db-health", async (req, res) => {
 // Start server
 const startServer = async () => {
   try {
-    // Test database connection
     await sequelize.authenticate();
     console.log("✅ Database connected successfully");
 
-    // Sync models
     await sequelize.sync();
     console.log("✅ Database synced");
 
     app.listen(PORT, () => {
       console.log(`🚀 Server running on port ${PORT}`);
-      console.log(`🌐 Health check: http://localhost:${PORT}/health`);
-      console.log(`🔗 DB Health: http://localhost:${PORT}/db-health`);
     });
   } catch (error) {
     console.error("❌ Unable to start server:", error);
@@ -62,7 +61,6 @@ const startServer = async () => {
   }
 };
 
-// Only start server if not in test environment
 if (process.env.NODE_ENV !== "test") {
   startServer();
 }
