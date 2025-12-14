@@ -1,5 +1,5 @@
-import sequelize from "../../config/database";
-import User from "../../models/User";
+import sequelize from "../../config/database"; 
+import User from "../../models/User"; 
 
 describe("User Model", () => {
   beforeAll(async () => {
@@ -15,7 +15,7 @@ describe("User Model", () => {
       username: "testuser",
       email: "test@example.com",
       password: "password123",
-      role: "user",
+      // Don't include role - let it use default
     };
 
     const user = await User.create(userData);
@@ -23,16 +23,23 @@ describe("User Model", () => {
     expect(user.id).toBeDefined();
     expect(user.username).toBe(userData.username);
     expect(user.email).toBe(userData.email);
-    expect(user.role).toBe(userData.role);
+    expect(user.role).toBe("user"); // Should default to 'user'
     expect(user.password).not.toBe(userData.password); // Should be hashed
   });
 
   test("should not create user with duplicate email", async () => {
+    // First create a user
+    await User.create({
+      username: "uniqueuser",
+      email: "duplicate@example.com",
+      password: "password123",
+    });
+
+    // Try to create another user with same email
     const userData = {
       username: "testuser2",
-      email: "test@example.com", // Same email
+      email: "duplicate@example.com", // Same email
       password: "password123",
-      role: "user",
     };
 
     await expect(User.create(userData)).rejects.toThrow();
@@ -43,9 +50,20 @@ describe("User Model", () => {
       username: "testuser3",
       email: "invalid-email",
       password: "password123",
-      role: "user",
     };
 
     await expect(User.create(userData)).rejects.toThrow();
+  });
+
+  test("should create admin user when specified", async () => {
+    const adminData = {
+      username: "adminuser",
+      email: "admin@example.com",
+      password: "admin123",
+      role: "admin" as const, // Use 'as const' for literal type
+    };
+
+    const admin = await User.create(adminData);
+    expect(admin.role).toBe("admin");
   });
 });
