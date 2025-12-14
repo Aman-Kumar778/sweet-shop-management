@@ -3,6 +3,8 @@ import cors from "cors";
 import dotenv from "dotenv";
 import sequelize from "./config/database";
 import authRoutes from "./routes/auth.routes";
+import sweetRoutes from "./routes/sweet.routes";
+
 
 dotenv.config();
 
@@ -16,6 +18,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // Routes
 app.use("/api/auth", authRoutes); // ✅ ADD THIS
+app.use("/api/sweets", sweetRoutes);
 
 // Health check endpoint
 app.get("/health", (req, res) => {
